@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scientific Calculator - Raouf Dridi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 420px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .back-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .back-link a:hover {
+            color: #764ba2;
+        }
+
+        .display {
+            background: #2d3748;
+            color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            word-wrap: break-word;
+            word-break: break-all;
+        }
+
+        .display .expression {
+            font-size: 16px;
+            color: #a0aec0;
+            min-height: 20px;
+            margin-bottom: 5px;
+        }
+
+        .display .result {
+            font-size: 32px;
+            font-weight: bold;
+            text-align: right;
+        }
+
+        .mode-toggle {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .mode-toggle button {
+            padding: 8px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .mode-toggle button:first-child {
+            border-radius: 20px 0 0 20px;
+        }
+
+        .mode-toggle button:last-child {
+            border-radius: 0 20px 20px 0;
+        }
+
+        .mode-toggle button.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .buttons.scientific {
+            grid-template-columns: repeat(5, 1fr);
+        }
+
+        button {
+            padding: 20px;
+            font-size: 18px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-number {
+            background: #f7fafc;
+            color: #2d3748;
+        }
+
+        .btn-operator {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-function {
+            background: #48bb78;
+            color: white;
+            font-size: 14px;
+        }
+
+        .btn-clear {
+            background: #f56565;
+            color: white;
+        }
+
+        .btn-equals {
+            background: #ed8936;
+            color: white;
+            grid-column: span 2;
+        }
+
+        .btn-zero {
+            grid-column: span 2;
+        }
+
+        .angle-mode {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 12px;
+            color: #667eea;
+        }
+
+        .scientific-buttons {
+            display: none;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .scientific-buttons.show {
+            display: grid;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+
+            button {
+                padding: 15px;
+                font-size: 16px;
+            }
+
+            .btn-function {
+                font-size: 12px;
+            }
+
+            .display .result {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="back-link">
+            <a href="index.html">&larr; Back to Home</a>
+        </div>
+        <h1>Scientific Calculator</h1>
+
+        <div class="display">
+            <div class="expression" id="expression"></div>
+            <div class="result" id="result">0</div>
+        </div>
+
+        <div class="mode-toggle">
+            <button id="basicMode" class="active">Basic</button>
+            <button id="scientificMode">Scientific</button>
+        </div>
+
+        <div class="angle-mode" id="angleMode">Angle: Degrees</div>
+
+        <div class="scientific-buttons" id="scientificButtons">
+            <button class="btn-function" onclick="addFunction('sin(')">sin</button>
+            <button class="btn-function" onclick="addFunction('cos(')">cos</button>
+            <button class="btn-function" onclick="addFunction('tan(')">tan</button>
+            <button class="btn-function" onclick="addFunction('log(')">log</button>
+            <button class="btn-function" onclick="addFunction('ln(')">ln</button>
+
+            <button class="btn-function" onclick="addFunction('asin(')">asin</button>
+            <button class="btn-function" onclick="addFunction('acos(')">acos</button>
+            <button class="btn-function" onclick="addFunction('atan(')">atan</button>
+            <button class="btn-function" onclick="addFunction('sqrt(')">√</button>
+            <button class="btn-function" onclick="addOperator('^')">x^y</button>
+
+            <button class="btn-function" onclick="addConstant('Math.PI')">π</button>
+            <button class="btn-function" onclick="addConstant('Math.E')">e</button>
+            <button class="btn-function" onclick="factorial()">x!</button>
+            <button class="btn-function" onclick="toggleAngle()">Deg/Rad</button>
+            <button class="btn-function" onclick="addFunction('abs(')">|x|</button>
+        </div>
+
+        <div class="buttons" id="buttons">
+            <button class="btn-clear" onclick="clearAll()">C</button>
+            <button class="btn-clear" onclick="deleteLast()">DEL</button>
+            <button class="btn-operator" onclick="addOperator('(')">(</button>
+            <button class="btn-operator" onclick="addOperator(')')">)</button>
+
+            <button class="btn-number" onclick="addNumber('7')">7</button>
+            <button class="btn-number" onclick="addNumber('8')">8</button>
+            <button class="btn-number" onclick="addNumber('9')">9</button>
+            <button class="btn-operator" onclick="addOperator('/')">÷</button>
+
+            <button class="btn-number" onclick="addNumber('4')">4</button>
+            <button class="btn-number" onclick="addNumber('5')">5</button>
+            <button class="btn-number" onclick="addNumber('6')">6</button>
+            <button class="btn-operator" onclick="addOperator('*')">×</button>
+
+            <button class="btn-number" onclick="addNumber('1')">1</button>
+            <button class="btn-number" onclick="addNumber('2')">2</button>
+            <button class="btn-number" onclick="addNumber('3')">3</button>
+            <button class="btn-operator" onclick="addOperator('-')">-</button>
+
+            <button class="btn-number btn-zero" onclick="addNumber('0')">0</button>
+            <button class="btn-number" onclick="addNumber('.')">.</button>
+            <button class="btn-operator" onclick="addOperator('+')">+</button>
+
+            <button class="btn-equals" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+    <script>
+        let expression = '';
+        let result = '0';
+        let angleMode = 'deg'; // 'deg' or 'rad'
+        let isScientific = false;
+
+        const expressionDisplay = document.getElementById('expression');
+        const resultDisplay = document.getElementById('result');
+        const scientificButtons = document.getElementById('scientificButtons');
+        const buttons = document.getElementById('buttons');
+        const angleModeDisplay = document.getElementById('angleMode');
+
+        // Mode toggle
+        document.getElementById('basicMode').addEventListener('click', function() {
+            isScientific = false;
+            this.classList.add('active');
+            document.getElementById('scientificMode').classList.remove('active');
+            scientificButtons.classList.remove('show');
+            buttons.classList.remove('scientific');
+            angleModeDisplay.style.display = 'none';
+        });
+
+        document.getElementById('scientificMode').addEventListener('click', function() {
+            isScientific = true;
+            this.classList.add('active');
+            document.getElementById('basicMode').classList.remove('active');
+            scientificButtons.classList.add('show');
+            buttons.classList.add('scientific');
+            angleModeDisplay.style.display = 'block';
+        });
+
+        function updateDisplay() {
+            expressionDisplay.textContent = expression || '';
+            resultDisplay.textContent = result;
+        }
+
+        function addNumber(num) {
+            expression += num;
+            updateDisplay();
+        }
+
+        function addOperator(op) {
+            expression += op;
+            updateDisplay();
+        }
+
+        function addFunction(func) {
+            expression += func;
+            updateDisplay();
+        }
+
+        function addConstant(constant) {
+            expression += constant;
+            updateDisplay();
+        }
+
+        function clearAll() {
+            expression = '';
+            result = '0';
+            updateDisplay();
+        }
+
+        function deleteLast() {
+            expression = expression.slice(0, -1);
+            updateDisplay();
+        }
+
+        function toggleAngle() {
+            angleMode = angleMode === 'deg' ? 'rad' : 'deg';
+            angleModeDisplay.textContent = 'Angle: ' + (angleMode === 'deg' ? 'Degrees' : 'Radians');
+        }
+
+        function factorial() {
+            try {
+                const num = parseFloat(result);
+                if (num < 0 || !Number.isInteger(num)) {
+                    result = 'Error';
+                } else {
+                    let fact = 1;
+                    for (let i = 2; i <= num; i++) {
+                        fact *= i;
+                    }
+                    result = fact.toString();
+                    expression = '';
+                }
+                updateDisplay();
+            } catch (e) {
+                result = 'Error';
+                updateDisplay();
+            }
+        }
+
+        function toRadians(degrees) {
+            return degrees * (Math.PI / 180);
+        }
+
+        function toDegrees(radians) {
+            return radians * (180 / Math.PI);
+        }
+
+        function calculate() {
+            try {
+                // Replace mathematical functions
+                let expr = expression;
+
+                // Handle power operator
+                expr = expr.replace(/\^/g, '**');
+
+                // Handle trigonometric functions based on angle mode
+                if (angleMode === 'deg') {
+                    expr = expr.replace(/sin\(/g, 'Math.sin(toRadians(');
+                    expr = expr.replace(/cos\(/g, 'Math.cos(toRadians(');
+                    expr = expr.replace(/tan\(/g, 'Math.tan(toRadians(');
+                    expr = expr.replace(/asin\(/g, 'toDegrees(Math.asin(');
+                    expr = expr.replace(/acos\(/g, 'toDegrees(Math.acos(');
+                    expr = expr.replace(/atan\(/g, 'toDegrees(Math.atan(');
+
+                    // Count parentheses and add missing closing ones for inverse trig
+                    const openCount = (expr.match(/\(/g) || []).length;
+                    const closeCount = (expr.match(/\)/g) || []).length;
+                    if (openCount > closeCount) {
+                        expr += ')'.repeat(openCount - closeCount);
+                    }
+                } else {
+                    expr = expr.replace(/sin\(/g, 'Math.sin(');
+                    expr = expr.replace(/cos\(/g, 'Math.cos(');
+                    expr = expr.replace(/tan\(/g, 'Math.tan(');
+                    expr = expr.replace(/asin\(/g, 'Math.asin(');
+                    expr = expr.replace(/acos\(/g, 'Math.acos(');
+                    expr = expr.replace(/atan\(/g, 'Math.atan(');
+                }
+
+                // Handle other functions
+                expr = expr.replace(/log\(/g, 'Math.log10(');
+                expr = expr.replace(/ln\(/g, 'Math.log(');
+                expr = expr.replace(/sqrt\(/g, 'Math.sqrt(');
+                expr = expr.replace(/abs\(/g, 'Math.abs(');
+
+                // Evaluate the expression
+                const calculatedResult = eval(expr);
+
+                if (isNaN(calculatedResult) || !isFinite(calculatedResult)) {
+                    result = 'Error';
+                } else {
+                    // Round to avoid floating point errors
+                    result = Number(calculatedResult.toFixed(10)).toString();
+                }
+
+                expression = '';
+            } catch (e) {
+                result = 'Error';
+            }
+            updateDisplay();
+        }
+
+        // Keyboard support
+        document.addEventListener('keydown', function(event) {
+            const key = event.key;
+
+            if (key >= '0' && key <= '9') {
+                addNumber(key);
+            } else if (key === '.') {
+                addNumber('.');
+            } else if (key === '+' || key === '-' || key === '*' || key === '/') {
+                addOperator(key);
+            } else if (key === '(' || key === ')') {
+                addOperator(key);
+            } else if (key === 'Enter' || key === '=') {
+                event.preventDefault();
+                calculate();
+            } else if (key === 'Backspace') {
+                event.preventDefault();
+                deleteLast();
+            } else if (key === 'Escape') {
+                clearAll();
+            }
+        });
+
+        // Initialize display
+        updateDisplay();
+    </script>
+</body>
+</html>
